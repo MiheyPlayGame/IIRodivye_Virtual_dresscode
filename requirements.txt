@@ -1,0 +1,12 @@
+opencv-python>=4.5.0
+numpy>=1.19.0
+# MediaPipe - try conda install if pip fails: conda install -c conda-forge mediapipe
+mediapipe>=0.10.0
+# Web interface dependencies
+flask>=2.0.0
+pillow>=8.0.0
+# System monitoring
+psutil>=5.8.0
+GPUtil>=1.4.0
+# Fix for distutils issue
+setuptools>=65.0.0

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Human Detection & Background Removal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-video"></i> Human Detection & Background Removal</h1>
+            <p>Real-time human detection with customizable background removal</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Video Display -->
+            <div class="video-section">
+                <div class="video-container">
+                    <img id="video-feed" src="{{ url_for('video_feed') }}" alt="Video Feed">
+                    <div class="video-overlay">
+                        <div class="status-indicator" id="status-indicator">
+                            <i class="fas fa-circle"></i>
+                            <span id="status-text">Camera Off</span>
+                        </div>
+                        <div class="fps-display" id="fps-display" style="display: none;">
+                            <div class="fps-main">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span id="fps-text">0 FPS</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Panel -->
+            <div class="control-panel">
+                <div class="control-section">
+                    <h3><i class="fas fa-video"></i> Camera Controls</h3>
+                    <div class="button-group">
+                        <button id="start-camera" class="btn btn-success">
+                            <i class="fas fa-play"></i> Start Camera
+                        </button>
+                        <button id="stop-camera" class="btn btn-danger" disabled>
+                            <i class="fas fa-stop"></i> Stop Camera
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3><i class="fas fa-cogs"></i> Detection Settings</h3>
+                    <div class="form-group">
+                        <label for="model-select">Detection Model:</label>
+                        <select id="model-select" class="form-control">
+                            <option value="selfie_segmentation">Selfie Segmentation (Fast)</option>
+                            <option value="pose">Pose Detection</option>
+                            <option value="holistic">Holistic Detection</option>
+                            <option value="opencv_fast">OpenCV Fast</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="background-toggle" checked>
+                            <span class="checkmark"></span>
+                            Enable Background Removal
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="fps-toggle">
+                            <span class="checkmark"></span>
+                            Show FPS Counter
+                        </label>
+                    </div>
+                </div>
+
+
+                <div class="control-section">
+                    <h3><i class="fas fa-info-circle"></i> Background Information</h3>
+                    <div class="form-group">
+                        <label for="employee-name">Employee Name:</label>
+                        <input type="text" id="employee-name" placeholder="Enter employee name" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="employee-position">Position:</label>
+                        <input type="text" id="employee-position" placeholder="Enter position" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="company-name">Company:</label>
+                        <input type="text" id="company-name" placeholder="Enter company name" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="contact-info">Contact Info:</label>
+                        <input type="text" id="contact-info" placeholder="Phone, email, etc." class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="location">Location:</label>
+                        <input type="text" id="location" placeholder="City, Country" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="privacy-level">Privacy Level:</label>
+                        <select id="privacy-level" class="form-control">
+                            <option value="low">Low Privacy (Name & Position Only)</option>
+                            <option value="medium" selected>Medium Privacy (Name, Position, Company & Location)</option>
+                            <option value="high">High Privacy (All Information)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="show-info-toggle">
+                            <span class="checkmark"></span>
+                            Show Information on Background
+                        </label>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3><i class="fas fa-palette"></i> Background Settings</h3>
+                    <div class="form-group">
+                        <label for="bg-color">Background Color:</label>
+                        <input type="color" id="bg-color" value="#00ff00" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bg-image">Custom Background Image:</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="bg-image" accept="image/*">
+                            <div class="file-input-button">
+                                <i class="fas fa-upload"></i>
+                                <span>Choose Background Image</span>
+                            </div>
+                        </div>
+                        <div class="custom-image-preview" id="custom-image-preview" style="display: none;">
+                            <img id="custom-image-thumbnail" src="" alt="Custom Background" class="custom-thumbnail">
+                            <div class="custom-image-overlay">
+                                <span class="custom-image-name">Custom Background</span>
+                                <button class="custom-image-close" title="Remove custom background">×</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Preset Backgrounds:</label>
+                        <div class="background-preview-grid" id="background-preview-grid">
+                            <div class="background-preview-item" data-filename="background.png">
+                                <img src="/backgrounds/background.png" alt="Background 1" class="preview-thumbnail">
+                                <div class="preview-overlay">
+                                    <span class="preview-name">Background 1</span>
+                                    <button class="preview-close" title="Disable background">×</button>
+                                </div>
+                            </div>
+                            <div class="background-preview-item" data-filename="background_2.png">
+                                <img src="/backgrounds/background_2.png" alt="Background 2" class="preview-thumbnail">
+                                <div class="preview-overlay">
+                                    <span class="preview-name">Background 2</span>
+                                    <button class="preview-close" title="Disable background">×</button>
+                                </div>
+                            </div>
+                            <div class="background-preview-item" data-filename="background_3.png">
+                                <img src="/backgrounds/background_3.png" alt="Background 3" class="preview-thumbnail">
+                                <div class="preview-overlay">
+                                    <span class="preview-name">Background 3</span>
+                                    <button class="preview-close" title="Disable background">×</button>
+                                </div>
+                            </div>
+                            <div class="background-preview-item" data-filename="background_4.png">
+                                <img src="/backgrounds/background_4.png" alt="Background 4" class="preview-thumbnail">
+                                <div class="preview-overlay">
+                                    <span class="preview-name">Background 4</span>
+                                    <button class="preview-close" title="Disable background">×</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3><i class="fas fa-info-circle"></i> System Status</h3>
+                    <div class="status-info">
+                        <div class="status-item">
+                            <span class="label">Model:</span>
+                            <span id="current-model">selfie_segmentation</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">Background Removal:</span>
+                            <span id="bg-status">ON</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">Camera:</span>
+                            <span id="camera-status">Off</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instructions">
+            <h3><i class="fas fa-lightbulb"></i> Instructions</h3>
+            <ul>
+                <li>Click "Start Camera" to begin video detection</li>
+                <li>Select different detection models for various accuracy/speed trade-offs</li>
+                <li>Toggle background removal on/off as needed</li>
+                <li>Customize background with solid colors or upload an image</li>
+                <li>Use "Stop Camera" to end the session</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
